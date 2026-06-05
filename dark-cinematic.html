@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Agents Across Sectors 2026 — Market Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0C0A09;
+    --surface: #1C1917;
+    --surface-2: #292524;
+    --ink: #F5F5F4;
+    --muted: #A8A29E;
+    --border: #292524;
+    --accent: #D4A843;
+    --accent-dim: rgba(212,168,67,0.18);
+    --danger: #EF4444;
+    --success: #22C55E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: #050403;
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  #app {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 48px;
+    background: rgba(12,10,9,0.9);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; padding: 22px 0; gap: 14px; z-index: 200;
+    backdrop-filter: blur(8px);
+  }
+  .nav-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: var(--border); cursor: pointer;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .nav-dot:hover { transform: scale(1.25); background: var(--accent); }
+  .nav-dot.active { background: var(--accent); transform: scale(1.35); }
+
+  /* Deck canvas - fixed 1920x1080 */
+  .deck-wrapper {
+    position: relative;
+    width: 1920px; height: 1080px;
+    transform-origin: center center;
+    background:
+      radial-gradient(1200px 800px at 10% 10%, rgba(212,168,67,0.08), transparent),
+      radial-gradient(900px 600px at 90% 90%, rgba(39,39,42,0.4), transparent),
+      linear-gradient(180deg, #0C0A09 0%, #0a0908 100%);
+    box-shadow: 0 40px 120px rgba(0,0,0,0.6);
+    overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    padding: 80px 120px 100px;
+    opacity: 0; transform: translateY(14px);
+    transition: opacity .4s ease, transform .4s ease;
+    pointer-events: none;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .slide.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+  /* Types */
+  .slide-label {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500;
+    color: var(--accent); text-transform: uppercase; letter-spacing: 0.14em;
+    margin-bottom: 18px;
+  }
+  .slide-title {
+    font-family: 'Fraunces', serif; font-weight: 700; font-size: 58px;
+    line-height: 1.08; color: var(--ink); letter-spacing: -0.02em; margin-bottom: 22px; max-width: 1100px;
+  }
+  .divider {
+    width: 80px; height: 3px; background: var(--accent); border-radius: 3px; margin-bottom: 32px;
+  }
+  .body-text { font-size: 18px; line-height: 1.55; color: var(--muted); max-width: 860px; }
+  .body-text strong { color: var(--ink); font-weight: 600; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* Stat row */
+  .stat-row { display: flex; gap: 24px; margin-top: 28px; flex-wrap: wrap; }
+  .stat-box {
+    flex: 1 1 220px;
+    background: linear-gradient(180deg, rgba(28,25,23,0.7), rgba(28,25,23,0.4));
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px 26px;
+    backdrop-filter: blur(6px);
+  }
+  .stat-box .num {
+    font-family: 'Fraunces', serif; font-weight: 700; font-size: 42px; color: var(--accent); line-height: 1;
+  }
+  .stat-box .lbl { font-size: 14px; color: var(--muted); margin-top: 6px; }
+
+  /* Cards */
+  .card-grid { display: grid; gap: 22px; margin-top: 18px; }
+  .card-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .card-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .card-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .card {
+    background: linear-gradient(180deg, rgba(28,25,23,0.85), rgba(28,25,23,0.45));
+    border: 1px solid var(--border); border-radius: 16px; padding: 26px 28px;
+    backdrop-filter: blur(6px);
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-dim), transparent);
+  }
+  .card-num {
+    font-family: 'Fraunces', serif; font-weight: 700; font-size: 32px; color: var(--accent); margin-bottom: 10px;
+  }
+  .card h4 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 20px; color: var(--ink); margin-bottom: 8px; }
+  .card p { font-size: 15px; color: var(--muted); line-height: 1.5; }
+
+  /* Tables */
+  .table-wrap {
+    margin-top: 18px; background: rgba(28,25,23,0.6);
+    border: 1px solid var(--border); border-radius: 14px; overflow: hidden; backdrop-filter: blur(6px);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  thead tr { background: rgba(41,37,36,0.8); }
+  th { text-align: left; padding: 14px 18px; font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--border); }
+  td { padding: 14px 18px; color: var(--muted); border-bottom: 1px solid rgba(41,37,36,0.6); }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(212,168,67,0.06); }
+
+  /* Badges */
+  .badge {
+    display: inline-block; padding: 4px 12px; border-radius: 10px;
+    font-size: 12px; font-weight: 600; font-family: 'JetBrains Mono', monospace;
+  }
+  .badge-high { background: rgba(239,68,68,0.12); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.25); }
+  .badge-med { background: rgba(212,168,67,0.12); color: var(--accent); border: 1px solid rgba(212,168,67,0.25); }
+  .badge-low { background: rgba(34,197,94,0.10); color: #86EFAC; border: 1px solid rgba(34,197,94,0.2); }
+
+  /* Layout helpers */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .bullet-list { list-style: none; }
+  .bullet-list li {
+    position: relative; padding-left: 28px; margin-bottom: 14px;
+    font-size: 17px; line-height: 1.5; color: var(--muted);
+  }
+  .bullet-list li::before {
+    content: ""; position: absolute; left: 0; top: 10px;
+    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+  }
+  .bullet-list li strong { color: var(--ink); }
+
+  /* Bottom nav */
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+    background: rgba(12,10,9,0.92); border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 28px; z-index: 200;
+    backdrop-filter: blur(10px);
+  }
+  .nav-btn {
+    padding: 12px 28px; border-radius: 10px; border: 1.5px solid var(--border);
+    background: transparent; color: var(--ink); font-weight: 600; font-size: 14px; cursor: pointer;
+    transition: all .15s ease; font-family: 'DM Sans', sans-serif; letter-spacing: 0.02em;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--accent); color: #0C0A09; border-color: var(--accent); }
+  .nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+  .nav-center { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); }
+
+  /* Progress bar top */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; background: var(--accent);
+    width: 0%; z-index: 300; transition: width .25s ease;
+  }
+
+  @media (max-width: 860px) {
+    .card-grid.cols-3,
+    .card-grid.cols-2,
+    .card-grid.cols-4 { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .stat-row { flex-direction: column; }
+    .slide { padding: 40px 36px 80px; }
+    .slide-title { font-size: 36px; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<nav class="sidebar" id="sidebar"></nav>
+
+<div class="deck-wrapper" id="deck">
+
+  <!-- Slide 1 -->
+  <section class="slide active" id="slide-1">
+    <div class="slide-label">01 — Cover</div>
+    <h2 class="slide-title">AI Agents Across Sectors 2026:<br/>Market Intelligence & Adoption Landscape</h2>
+    <div class="divider"></div>
+    <p class="body-text">How agentic AI is reshaping IT, education, knowledge work, and cross-industry operations in 2026.</p>
+    <div class="stat-row" style="margin-top: 60px;">
+      <div class="stat-box"><div class="num">3</div><div class="lbl">Core Sectors Covered</div></div>
+      <div class="stat-box"><div class="num">~55%</div><div class="lbl">Productivity Gain in Coding</div></div>
+      <div class="stat-box"><div class="num">~1h</div><div class="lbl">Time Saved Per User / Day</div></div>
+    </div>
+  </section>
+
+  <!-- Slide 2 -->
+  <section class="slide" id="slide-2">
+    <div class="slide-label">02 — Executive Summary</div>
+    <h2 class="slide-title">Agentic AI Enters Production</h2>
+    <div class="divider"></div>
+    <ul class="bullet-list">
+      <li><strong>MCP</strong> is emerging as the universal agent-tool standard, enabling interoperable toolchains across platforms.</li>
+      <li><strong>IT sector</strong> leads adoption: 55% coding-time reduction, autonomous DevOps, and security agents now in production.</li>
+      <li><strong>Education</strong> is scaling AI tutors and automated grading, with millions of active student users worldwide.</li>
+      <li><strong>Office workers</strong> reclaim ~1 hour/day via ambient AI in email, meetings, and knowledge management.</li>
+      <li><strong>Cross-sector</strong> deployment remains the largest blind spot; retail, healthcare, legal, and manufacturing data is limited.</li>
+    </ul>
+  </section>
+
+  <!-- Slide 3 -->
+  <section class="slide" id="slide-3">
+    <div class="slide-label">03 — Adoption Signals</div>
+    <h2 class="slide-title">Enterprise Adoption & Productivity Metrics</h2>
+    <div class="divider"></div>
+    <div class="two-col">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Sector</th><th>Adoption Signal</th><th>Metric</th></tr></thead>
+          <tbody>
+            <tr><td><strong>IT / Dev</strong></td><td>AI coding agents</td><td><span class="badge badge-high">55% faster</span></td></tr>
+            <tr><td><strong>Enterprise AI</strong></td><td>Fortune 500 Copilot</td><td><span class="badge badge-med">60%+ adoption</span></td></tr>
+            <tr><td><strong>Knowledge Work</strong></td><td>Ambient AI tools</td><td><span class="badge badge-med">~1h/day saved</span></td></tr>
+            <tr><td><strong>Education</strong></td><td>AI tutors & grading</td><td><span class="badge badge-low">10M+ students</span></td></tr>
+            <tr><td><strong>High-growth tech</strong></td><td>GenAI experimentation</td><td><span class="badge badge-med">85%+ using</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="stat-row" style="flex-direction: column; gap: 16px;">
+        <div class="stat-box"><div class="num" style="font-size:32px;">76%</div><div class="lbl">Of developers use or plan AI coding tools (Stack Overflow / JetBrains 2024)</div></div>
+        <div class="stat-box"><div class="num" style="font-size:32px;">29%</div><div class="lbl">Faster task completion with Microsoft 365 Copilot</div></div>
+        <div class="stat-box"><div class="num" style="font-size:32px;">1.5M+</div><div class="lbl">Teachers registered on Magic School AI</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 4 -->
+  <section class="slide" id="slide-4">
+    <div class="slide-label">04 — IT Sector</div>
+    <h2 class="slide-title">Agentic Coding & DevOps Automation</h2>
+    <div class="divider"></div>
+    <div class="card-grid cols-3">
+      <div class="card"><div class="card-num">01</div><h4>AI Coding Agents</h4><p>Cursor, Windsurf, Claude Code, OpenAI Codex, OpenCode. Autonomous agents now write, debug, and ship code end-to-end.</p></div>
+      <div class="card"><div class="card-num">02</div><h4>DevSecOps</h4><p>Pulumi AI generates IaC from natural language. Copilot auto-writes GitHub Actions. W&B Agent automates ML optimization.</p></div>
+      <div class="card"><div class="card-num">03</div><h4>Cybersecurity</h4><p>CrowdStrike Charlotte AI, Microsoft Security Copilot, Palo Alto Cortex Copilot: NL security ops and threat summarization.</p></div>
+      <div class="card"><div class="card-num">04</div><h4>IT Ops</h4><p>Linear Agent, PagerDuty Advance, New Relic AI — incident triage, runbook automation, root-cause summarization.</p></div>
+      <div class="card"><div class="card-num">05</div><h4>Standard</h4><h4>MCP</h4><p>Model Context Protocol is now the mandatory middleware for agent tools — supported by Cursor, Claude Code, Windsurf, Codex, VS Code, Zed, v0, and Jules.</p></div>
+      <div class="card"><div class="card-num">06</div><h4>Enterprise Reach</h4><p>60%+ of Fortune 500 use GitHub Copilot for Business. 75% of knowledge workers use AI; 65% of leaders plan AI agents in 2025–2026.</p></div>
+    </div>
+  </section>
+
+  <!-- Slide 5 -->
+  <section class="slide" id="slide-5">
+    <div class="slide-label">05 — Education Sector</div>
+    <h2 class="slide-title">AI Tutors, Grading & Teacher Tools</h2>
+    <div class="divider"></div>
+    <div class="two-col">
+      <div>
+        <div class="card" style="margin-bottom: 18px;">
+          <h4 style="font-family:'Fraunces', serif; font-weight:600; font-size:20px; color:var(--ink); margin-bottom:10px;">AI Tutoring</h4>
+          <ul class="bullet-list">
+            <li><strong>Khanmigo</strong> (Khan Academy) — Socratic hints</li>
+            <li><strong>Duolingo Max</strong> — 10M+ monthly active students</li>
+            <li><strong>Carnegie Learning MATHia</strong> — ~500 school districts</li>
+            <li><strong>Squirrel AI</strong> — millions of paying users in China</li>
+            <li><strong>Google Socratic</strong> — tens of millions of downloads, now Gemini-backed (2025)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 style="font-family:'Fraunces', serif; font-weight:600; font-size:20px; color:var(--ink); margin-bottom:10px;">Research Intelligence</h4>
+          <ul class="bullet-list">
+            <li><strong>Elicit</strong> — 400K+ researchers</li>
+            <li><strong>Consensus</strong> — millions of sessions</li>
+            <li><strong>Semantic Scholar</strong> — 200M+ papers indexed</li>
+            <li><strong>ResearchRabbit</strong> — visual discovery</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom: 18px;">
+          <h4 style="font-family:'Fraunces', serif; font-weight:600; font-size:20px; color:var(--ink); margin-bottom:10px;">Automated Grading</h4>
+          <ul class="bullet-list">
+            <li><strong>Gradescope / Turnitin</strong> — tens of millions of assignments annually</li>
+            <li><strong>Turnitin Originality</strong> — ~98% detection, 34M+ students</li>
+            <li><strong>Canvas SpeedGrader</strong> + AI plugins</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 style="font-family:'Fraunces', serif; font-weight:600; font-size:20px; color:var(--ink); margin-bottom:10px;">Teacher Tools</h4>
+          <ul class="bullet-list">
+            <li><strong>Brisk Teaching</strong> — lesson automation</li>
+            <li><strong>Magic School AI</strong> — 1.5M+ teachers</li>
+            <li><strong>Eduaide.ai</strong> — lesson planning</li>
+            <li><strong>Microsoft Copilot for Education</strong>, <strong>Canva Magic Studio</strong> — 60M+ users</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 6 -->
+  <section class="slide" id="slide-6">
+    <div class="slide-label">06 — Office Workers</div>
+    <h2 class="slide-title">Ambient Productivity & Knowledge Management</h2>
+    <div class="divider"></div>
+    <div class="card-grid cols-3">
+      <div class="card"><div class="card-num">01</div><h4>Microsoft 365 Copilot</h4><p>60% Fortune 500 adoption. ~1 hour/day saved per user. 29% faster task completion. Integrated across Word, Excel, Outlook, Teams.</p></div>
+      <div class="card"><div class="card-num">02</div><h4>Google Workspace Gemini</h4><p>3B+ enterprise users. Built-in drafting, summarization, and analysis across Docs, Sheets, Slides, Gmail.</p></div>
+      <div class="card"><div class="card-num">03</div><h4>Meeting Intelligence</h4><p>Zoom AI Companion, Fireflies.ai, Otter.ai (100M+ transcripts). Automatic summaries, action items, and searchable archives.</p></div>
+      <div class="card"><div class="card-num">04</div><h4>Knowledge Management</h4><p>Glean (~$260M raised) unifies Slack, Google Workspace, Docs, Confluence. Guru verifies company knowledge. Slack AI and Zendesk AI auto-handle 30–50% of queries.</p></div>
+      <div class="card"><div class="card-num">05</div><h4>Productivity Case Studies</h4><p>Lumen Technologies: 35% IT help-desk time saved. Moderna: regulatory documentation acceleration. KPMG: 265,000+ workforce on Copilot.</p></div>
+      <div class="card"><div class="card-num">06</div><h4>Quantified Gains</h4><p>BCG: 25.1% time reduction, 12.2% quality increase, 40% fewer errors. Stanford HAI: ~14% time savings on writing tasks. Asana: 37% work-life improvement.</p></div>
+    </div>
+  </section>
+
+  <!-- Slide 7 -->
+  <section class="slide" id="slide-7">
+    <div class="slide-label">07 — Sector Comparison</div>
+    <h2 class="slide-title">Where AI Agents Deliver The Most Value</h2>
+    <div class="divider"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Sector</th><th>Value Driver</th><th>Impact Level</th><th>Readiness</th></tr></thead>
+        <tbody>
+          <tr><td><strong>IT / Software Dev</strong></td><td>Agentic coding, autonomous DevOps</td><td><span class="badge badge-high">Very High</span></td><td><span class="badge badge-high">Production</span></td></tr>
+          <tr><td><strong>Knowledge Work</strong></td><td>Ambient AI, meeting summarization</td><td><span class="badge badge-high">Very High</span></td><td><span class="badge badge-med">Scaling</span></td></tr>
+          <tr><td><strong>Education</strong></td><td>Personalized tutoring, grading</td><td><span class="badge badge-med">High</span></td><td><span class="badge badge-med">Pilot / Scale</span></td></tr>
+          <tr><td><strong>Customer Service</strong></td><td>Chatbots, ticket resolution</td><td><span class="badge badge-med">High</span></td><td><span class="badge badge-med">Scaling</span></td></tr>
+          <tr><td><strong>Marketing / Sales</strong></td><td>Copy, outreach, analytics</td><td><span class="badge badge-med">High</span></td><td><span class="badge badge-low">Experimental</span></td></tr>
+          <tr><td><strong>Retail / Healthcare / Legal</strong></td><td>Specialized automation</td><td><span class="badge badge-med">Medium</span></td><td><span class="badge badge-low">Early</span></td></tr>
+          <tr><td><strong>Manufacturing</strong></td><td>Predictive ops, supply-chain AI</td><td><span class="badge badge-med">Medium</span></td><td><span class="badge badge-low">Early</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Slide 8 -->
+  <section class="slide" id="slide-8">
+    <div class="slide-label">08 — Data Gaps</div>
+    <h2 class="slide-title">Blind Spots In The Landscape</h2>
+    <div class="divider"></div>
+    <ul class="bullet-list">
+      <li><strong>Small Business Adoption:</strong> Little verified data on AI agent ROI for <10-person firms; most studies focus on enterprise.</li>
+      <li><strong>Retail / E-commerce:</strong> Inventory, pricing, and customer-service automation at SMB scale remains under-researched.</li>
+      <li><strong>Healthcare:</strong> Administrative AI (scheduling, billing) is growing, but clinical agent adoption data is sparse.</li>
+      <li><strong>Legal:</strong> Contract review and legal-research agents exist, but adoption rates and billable-hour impact are not publicly quantified.</li>
+      <li><strong>Manufacturing / Logistics:</strong> Predictive maintenance and warehouse robotics are advancing, but open market intelligence is limited.</li>
+      <li><strong>Real Estate / Hospitality:</strong> Listing automation and booking agents are emerging, but penetration data is anecdotal.</li>
+    </ul>
+    <p class="body-text" style="margin-top: 22px; max-width: 100%;"><strong>Strategic implication:</strong> Current market narratives over-index on white-collar knowledge work. The next wave of agentic AI may actually emerge first in blue-collar / operational contexts where data is scarcer.</p>
+  </section>
+
+  <!-- Slide 9 -->
+  <section class="slide" id="slide-9">
+    <div class="slide-label">09 — Strategic Insights</div>
+    <h2 class="slide-title">Trends Shaping The Agentic Economy</h2>
+    <div class="divider"></div>
+    <div class="card-grid cols-2">
+      <div class="card"><div class="card-num">01</div><h4>Horizontal → Vertical Shift</h4><p>Generic chatbot value is plateauing. Vertical / agentic AI is at the start of a growth curve. SaaS platforms providing "last-mile orchestration" will capture disproportionate value.</p></div>
+      <div class="card"><div class="card-num">02</div><h4>MCP Becomes Standard</h4><p>Model Context Protocol is becoming the universal agent-tool standard. Adoption signals from Cursor, Claude Code, Windsurf, VS Code, Zed, v0, Jules.</p></div>
+      <div class="card"><div class="card-num">03</div><h4>Socratic Integrity</h4><p>AI tutoring tools must balance helpfulness with academic integrity. Guided hints (not direct answers) are becoming the norm in education.</p></div>
+      <div class="card"><div class="card-num">04</div><h4>KM Integration Complexity</h4><p>Enterprise knowledge bases are fragmented. AI agents need clean, unified data to be effective. "Garbage in, garbage out" remains the rule.</p></div>
+    </div>
+  </section>
+
+  <!-- Slide 10 -->
+  <section class="slide" id="slide-10">
+    <div class="slide-label">10 — Risks & Challenges</div>
+    <h2 class="slide-title">Barriers To Widespread Adoption</h2>
+    <div class="divider"></div>
+    <div class="card-grid cols-2">
+      <div class="card"><div class="card-num">01</div><h4>Governance & Privacy</h4><p>Enterprises are prioritizing data residency, no-customer-data-training, SSO, and audit trails.</p></div>
+      <div class="card"><div class="card-num">02</div><h4>AI Detection Arms Race</h4><p>Turnitin, GPTZero, Zap maintain active counter-measures. Institutions redesign assessments to be "AI-resistant."</p></div>
+      <div class="card"><div class="card-num">03</div><h4>Interpretability / Trust</h4><p>Black-box LLM behavior in high-stakes scenarios (healthcare, finance) creates compliance friction.</p></div>
+      <div class="card"><div class="card-num">04</div><h4>Integration Cost</h4><p>Connecting proprietary enterprise data to LLMs via MCP / APIs is non-trivial. Most enterprises lack clean knowledge architectures.</p></div>
+    </div>
+  </section>
+
+  <!-- Slide 11 -->
+  <section class="slide" id="slide-11">
+    <div class="slide-label">11 — Next Steps</div>
+    <h2 class="slide-title">Recommended Actions</h2>
+    <div class="divider"></div>
+    <div class="card-grid cols-2">
+      <div class="card"><div class="card-num">01</div><h4>Standardize on MCP</h4><p>Adopt MCP-compliant architectures immediately to ensure agent mobility and avoid vendor lock-in.</p></div>
+      <div class="card"><div class="card-num">02</div><h4>Invest in KM First</h4><p>Clean up enterprise knowledge storage (Glean / Guru / Atlassian). High-quality data is the prerequisite for accurate agents.</p></div>
+      <div class="card"><div class="card-num">03</div><h4>Bridge SMB Gap</h4><p>Deploy follow-up research specifically mapping SMB / cross-sector AI adoption to understand low-fidelity automation at small scale.</p></div>
+      <div class="card"><div class="card-num">04</div><h4>Governance Strategy</h4><p>Shift from "blocking AI" to "verifying AI lineage." Implement AI content provenance tracking across knowledge work.</p></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="bottom-bar">
+  <button class="nav-btn" id="prevBtn" onclick="moveSlide(-1)">← Previous</button>
+  <div class="nav-center" id="navCenter">Slide 1 of 11</div>
+  <button class="nav-btn" id="nextBtn" onclick="moveSlide(1)">Next →</button>
+</div>
+
+<script>
+  const deck = document.getElementById('deck');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+
+  const counter = document.getElementById('navCenter');
+  const progress = document.getElementById('progress');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const sidebar = document.getElementById('sidebar');
+
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goTo(i);
+    sidebar.appendChild(dot);
+  }
+  const dots = Array.from(sidebar.querySelectorAll('.nav-dot'));
+
+  function updateScale() {
+    const scaleX = window.innerWidth / 1920;
+    const scaleY = window.innerHeight / 1080;
+    const scale = Math.min(scaleX, scaleY, 1);
+    deck.style.transform = `scale(${scale})`;
+  }
+
+  function updateUI() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    counter.textContent = 'Slide ' + (current + 1) + ' of ' + total;
+    progress.style.width = ((current + 1) / total * 100) + '%';
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    try { localStorage.setItem('ai-agents-deck-slide', current); } catch (e) {}
+  }
+
+  function goTo(i) {
+    if (i < 0 || i >= total) return;
+    current = i;
+    updateUI();
+  }
+  function moveSlide(dir) { goTo(current + dir); }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); moveSlide(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); moveSlide(-1); }
+    if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+    if (e.key === 'End') { e.preventDefault(); goTo(total - 1); }
+  });
+
+  window.addEventListener('resize', updateScale);
+  updateScale();
+  updateUI();
+
+  try {
+    const saved = parseInt(localStorage.getItem('ai-agents-deck-slide'), 10);
+    if (!isNaN(saved) && saved >= 0 && saved < total) goTo(saved);
+  } catch (e) {}
+</script>
+
+</body>
+</html>
